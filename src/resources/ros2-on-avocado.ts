@@ -1,0 +1,79 @@
+export const URI = "avocado://skills/ros2-on-avocado";
+export const NAME = "ros2-on-avocado";
+export const DESCRIPTION =
+  "How to put ROS 2 (jazzy) on an Avocado target. Read this for any request to put ROS 2 on a target, before writing any config: it routes between the published `ros2-jazzy` add-on feed, a team's shared hosted feed, and the ROS 2 factory template.";
+
+export const CONTENT = `# ROS 2 on Avocado
+
+Work through these steps in order. Do not skip ahead.
+
+## 1. Check whether the target publishes ros2-jazzy
+
+The add-on is published per target, release and channel. Read the index for
+the project's own release and channel:
+
+\`https://repo.avocadolinux.org/<release>/<channel>/targets.json\`
+
+Look in the target's list for the entry \`target/<target>-ros2-jazzy\`. If it is
+there, the target publishes the add-on in that channel. If it is absent, it
+does not.
+
+Results observed on 2026-12-02 (UTC), for release 2026:
+
+| Channel | Target | Publishes ros2-jazzy |
+|---|---|---|
+| edge | raspberrypi5 | yes |
+| edge | jetson-orin-nano, jetson-orin-nx, jetson-agx-orin, jetson-agx-thor | no |
+| next | every target above | no |
+| stable | every target above | no (the targets are not in the index) |
+
+Treat that table as a dated snapshot. Re-check the index for the project's
+release, channel and target every time; never assume the answer from this
+table.
+
+## 2. If it is published
+
+Enable the add-on feed by name and nothing else:
+
+\`\`\`yaml
+distro:
+  feeds:
+    - ros2-jazzy
+\`\`\`
+
+No \`repos:\` entry is needed, because the distro publishes the feed. Do not
+build ROS: install the packages from the feed.
+
+## 3. A CLI refusal of ros2-jazzy
+
+If the CLI refuses \`ros2-jazzy\`, the target does not have the add-on in that
+channel. It is not a typo. The CLI 1.2.0 refusal reads:
+
+\`\`\`text
+distro.feeds: 'ros2-jazzy' is not defined in repos: and is not an add-on feed published for jetson-orin-nano
+  jetson-orin-nano has no add-on feeds
+  'ros2-jazzy' is published for: raspberrypi5
+\`\`\`
+
+The last line lists the targets that do publish it. Go to step 4.
+
+## 4. If it is not published
+
+Take the first route that applies:
+
+1. **The team's shared hosted feed.** If the team already has a shared hosted
+   feed that carries ROS 2 for this target, define it under \`repos:\` with its
+   \`url:\`, list it in \`distro.feeds:\`, and take any credentials from
+   environment variable references. Never write a secret into the file.
+2. **The ROS 2 factory template.** Otherwise build ROS 2 with the ROS 2
+   factory template through the SDK. The SDK compiles on the host for the
+   target (a cross-compile); it is never emulated. The template drives the SDK
+   container with \`avocado sdk run\` and packages the result with
+   \`avocado sdk package\`. The template is a private repository: tell the
+   user to ask the Avocado team for access. Do not guess a URL.
+
+Run a feed request in parallel as a long-term step, so the add-on is
+eventually published for the target. The feed request is named after the
+SDK route and it never blocks the work: carry on with the route you chose
+as the request stays open.
+`;

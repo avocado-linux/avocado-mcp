@@ -18,6 +18,7 @@ import * as packageCoverage from "../resources/package-coverage.js";
 import * as containerBackend from "../resources/container-backend.js";
 import * as feedsAndLockfile from "../resources/feeds-and-lockfile.js";
 import * as stone from "../resources/stone.js";
+import * as ros2OnAvocado from "../resources/ros2-on-avocado.js";
 
 interface Skill {
   uri: string;
@@ -46,6 +47,7 @@ const SKILLS: Skill[] = [
   toSkill(containerBackend),
   toSkill(feedsAndLockfile),
   toSkill(stone),
+  toSkill(ros2OnAvocado),
 ];
 
 function toSkill(mod: {
