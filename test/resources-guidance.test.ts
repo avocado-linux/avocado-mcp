@@ -145,3 +145,64 @@ test("config yaml guide shows the vendored CLI template", async () => {
     parse(template),
   );
 });
+
+test("ros2 routing resource is listed and readable", async () => {
+  const server = new McpServer({ name: "avocado-os", version: "test" });
+  registerSkillResources(server);
+  const client = new Client({ name: "test-client", version: "1.0.0" });
+  const [c, s] = InMemoryTransport.createLinkedPair();
+  await Promise.all([client.connect(c), server.connect(s)]);
+  try {
+    const { resources } = await client.listResources();
+    const entry = resources.find(
+      (r) => r.uri === "avocado://skills/ros2-on-avocado",
+    );
+    assert.ok(entry, "ros2-on-avocado is listed");
+    assert.equal(entry.name, "ros2-on-avocado");
+    assert.match(entry.description ?? "", /ROS 2/);
+  } finally {
+    await client.close();
+  }
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  assert.match(text, /distro\.feeds/);
+  assert.match(text, /ros2-jazzy/);
+});
+
+test("ros2 routing checks the add-on index before building or a feed request", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  const check = text.indexOf("targets.json");
+  const build = text.toLowerCase().indexOf("build");
+  const request = text.toLowerCase().indexOf("feed request");
+  assert.ok(check >= 0, "names the index");
+  assert.ok(build >= 0, "mentions building");
+  assert.ok(request >= 0, "mentions the feed request");
+  assert.ok(check < build, "add-on check precedes any mention of building");
+  assert.ok(check < request, "add-on check precedes the feed request");
+  assert.match(
+    text,
+    /https:\/\/repo\.avocadolinux\.org\/<release>\/<channel>\/targets\.json/,
+  );
+  assert.match(text, /target\/<target>-ros2-jazzy/);
+});
+
+test("ros2 routing names the template route before the feed request", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  const shared = text.indexOf("shared hosted feed");
+  const template = text.indexOf("ROS 2 factory template");
+  const request = text.toLowerCase().indexOf("feed request");
+  assert.ok(shared >= 0, "names the shared hosted feed");
+  assert.ok(template >= 0, "names the factory template");
+  assert.ok(request >= 0, "names the feed request");
+  assert.ok(shared < template, "shared feed precedes the template");
+  assert.ok(template < request, "template route precedes the feed request");
+  assert.match(text, /never[^.]*block/i);
+  assert.doesNotMatch(text, /https?:\/\/(?!repo\.avocadolinux\.org)/);
+});
+
+test("ros2 routing records dated evidence and the CLI refusal, naming no pilot", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  assert.match(text, /2026-12-02/);
+  assert.match(text, /raspberrypi5/);
+  assert.match(text, /is not an add-on feed published for/);
+  assert.match(text, /re-check/i);
+});
