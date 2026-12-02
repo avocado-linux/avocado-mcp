@@ -125,6 +125,19 @@ A local RPM replacing a package the distro feed also carries is not confirmed.
 Check the \`avocado install\` output for the package before relying on a
 replacement.
 
+### Add-on feeds
+
+A name in \`distro.feeds\` with no \`repos:\` entry is an **add-on feed**: a
+feed the distro publishes for a target. The release's \`targets.json\`
+(\`https://repo.avocadolinux.org/<release>/<channel>/targets.json\`) lists
+them as \`target/<target>-<name>\` and \`sdk/<target>-<name>\`. The CLI checks
+the name against that index and refuses an add-on
+the target does not publish, suggesting the targets that do. The refusal
+reads \`distro.feeds: 'ros2-jazzy' is not defined in repos: and is not an
+add-on feed published for jetson-orin-nano ... 'ros2-jazzy' is published
+for: raspberrypi5\` (CLI 1.2.0). For ROS 2, read
+\`avocado://skills/ros2-on-avocado\`.
+
 ### Private \`org:\` feeds
 
 The CLI trades your Connect login for a short-lived feed token on each run.

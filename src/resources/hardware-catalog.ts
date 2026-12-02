@@ -7,7 +7,7 @@ export const CONTENT = `# Hardware catalog
 
 Avocado OS targets are organized as flat strings (e.g. \`raspberrypi5\`, \`imx8mp-evk\`, \`jetson-orin-nano-devkit\`). The canonical list lives per feed stream at \`{repo_url}/{release}/{channel}/targets.json\`, e.g.:
 
-> https://repo.avocadolinux.org/2024/edge/targets.json
+> https://repo.avocadolinux.org/2026/edge/targets.json
 
 **Targets differ per stream.** Feeds are published across releases (\`2024\`, \`2026\`) and channels (\`next\`, \`edge\`, \`stable\`), and the target set is not identical between them — newer hardware may exist only on a newer release (e.g. NVIDIA Thor on \`2026\`, not \`2024\`). Which feed a project uses is set by its \`distro.release\` / \`distro.channel\` / \`distro.repo.url\` (or the \`AVOCADO_REPO_URL\` / \`AVOCADO_DISTRO_RELEASE\` / \`AVOCADO_DISTRO_CHANNEL\` / \`AVOCADO_RELEASEVER\` env overrides).
 
