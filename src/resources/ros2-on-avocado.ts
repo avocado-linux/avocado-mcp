@@ -9,14 +9,16 @@ Work through these steps in order. Do not skip ahead.
 
 ## 1. Check whether the target publishes ros2-jazzy
 
-The add-on is published per target, release and channel. Read the index for
-the project's own release and channel:
+The add-on is published per target, release and channel. Call \`list-targets\`
+with \`projectDir\` (or \`release\` and \`channel\`) and \`query: <target>\`. It
+reads the project's configured feed, so a mirror or a local feed is checked
+against its own index. Look in that row's \`repos\` for the entry
+\`target/<target>-ros2-jazzy\`. If it is there, the target publishes the add-on
+in that channel. If it is absent, it does not.
+
+If the tool cannot reach a feed, the fallback is the index itself:
 
 \`https://repo.avocadolinux.org/<release>/<channel>/targets.json\`
-
-Look in the target's list for the entry \`target/<target>-ros2-jazzy\`. If it is
-there, the target publishes the add-on in that channel. If it is absent, it
-does not.
 
 Results observed on 2026-12-02 (UTC), for release 2026:
 

@@ -238,3 +238,14 @@ test("hardware catalog address template carries a release and a channel, example
   assert.doesNotMatch(text, /2024\/edge/);
   assert.doesNotMatch(text, /latest\/apollo\/edge/);
 });
+
+test("ros2 routing checks the add-on through list-targets, keeping the URL as fallback", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  const tool = text.indexOf("list-targets");
+  const url = text.indexOf("targets.json");
+  assert.ok(tool >= 0, "names list-targets");
+  assert.ok(tool < url, "list-targets comes before the raw URL");
+  assert.match(text, /projectDir/);
+  assert.match(text, /`repos`/);
+  assert.match(text, /fallback/i);
+});
