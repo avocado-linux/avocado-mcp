@@ -35,16 +35,27 @@ table.
 
 ## 2. If it is published
 
-Enable the add-on feed by name and nothing else:
+Enabling the feed makes its repositories visible and installs nothing. The
+ROS packages must be listed in an extension that a runtime includes. The
+add-on is published only on release 2026, channel edge today:
 
 \`\`\`yaml
 distro:
+  release: 2026
+  channel: edge
   feeds:
     - ros2-jazzy
+
+extensions:
+  ros2:
+    packages:
+      demo-nodes-cpp: "*"
+      rmw-fastrtps-cpp: "*"
 \`\`\`
 
-No \`repos:\` entry is needed, because the distro publishes the feed. Do not
-build ROS: install the packages from the feed.
+Add that extension to \`runtimes.<runtime>.extensions\`, next to the extensions
+the runtime already lists. No \`repos:\` entry is needed, because the distro
+publishes the feed. Do not build ROS: install the packages from the feed.
 
 ## 3. A CLI refusal of ros2-jazzy
 
