@@ -59,8 +59,9 @@ publishes the feed. Do not build ROS: install the packages from the feed.
 
 ## 3. A CLI refusal of ros2-jazzy
 
-If the CLI refuses \`ros2-jazzy\`, the target does not have the add-on in that
-channel. It is not a typo. The CLI 1.2.0 refusal reads:
+If the CLI refuses \`ros2-jazzy\` as not published for the target, the target
+does not have the add-on in that channel. It is not a typo. The CLI 1.2.0
+refusal reads:
 
 \`\`\`text
 distro.feeds: 'ros2-jazzy' is not defined in repos: and is not an add-on feed published for jetson-orin-nano
@@ -69,6 +70,16 @@ distro.feeds: 'ros2-jazzy' is not defined in repos: and is not an add-on feed pu
 \`\`\`
 
 The last line lists the targets that do publish it. Go to step 4.
+
+A project with a pinned \`avocado.lock\` has a second refusal:
+
+\`\`\`text
+distro.feeds: the pinned snapshot <pin> has no add-on feed 'ros2-jazzy' for <target>; \`avocado update\` moves the pin to the channel's current snapshot
+\`\`\`
+
+If the refusal says the pinned snapshot has no add-on feed, and step 1 found
+the add-on in the index, run \`avocado update\`, then \`avocado install\`. Do not
+go to step 4.
 
 ## 4. If it is not published
 

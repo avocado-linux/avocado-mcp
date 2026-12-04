@@ -135,7 +135,11 @@ the name against that index and refuses an add-on
 the target does not publish, suggesting the targets that do. The refusal
 reads \`distro.feeds: 'ros2-jazzy' is not defined in repos: and is not an
 add-on feed published for jetson-orin-nano ... 'ros2-jazzy' is published
-for: raspberrypi5\` (CLI 1.2.0). For ROS 2, read
+for: raspberrypi5\` (CLI 1.2.0). A project with a pinned \`avocado.lock\` is
+checked against its pinned snapshot too: if that snapshot predates the
+add-on, the CLI refuses with \`the pinned snapshot <pin> has no add-on feed\`
+even though the index lists it. Run \`avocado update\`, then
+\`avocado install\`, to move the pin to the channel's current snapshot. For ROS 2, read
 \`avocado://skills/ros2-on-avocado\`.
 
 ### Private \`org:\` feeds

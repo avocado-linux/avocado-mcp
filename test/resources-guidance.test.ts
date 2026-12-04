@@ -269,3 +269,14 @@ test("ros2 routing says who receives the feed request", async () => {
     /ask the Avocado team to\s+publish the add-on for the target/i,
   );
 });
+
+test("ros2 routing and the feeds resource explain the pinned-snapshot refusal", async () => {
+  const ros2 = await readResource("avocado://skills/ros2-on-avocado");
+  assert.match(ros2, /the pinned snapshot <pin> has no add-on feed/);
+  assert.match(ros2, /avocado update/);
+  assert.match(ros2, /Do not\s+go to step 4/);
+  const feeds = await readResource("avocado://skills/feeds-and-lockfile");
+  assert.match(feeds, /pinned snapshot/);
+  assert.match(feeds, /no add-on feed/);
+  assert.match(feeds, /`avocado update`,\s+then\s+`avocado install`/);
+});
