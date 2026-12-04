@@ -85,8 +85,7 @@ Take the first route that applies:
    \`avocado sdk package\`. The template is a private repository: tell the
    user to ask the Avocado team for access. Do not guess a URL.
 
-Run a feed request in parallel as a long-term step, so the add-on is
-eventually published for the target. The feed request is named after the
-SDK route and it never blocks the work: carry on with the route you chose
-as the request stays open.
+Run a feed request in parallel as a long-term step: ask the Avocado team to
+publish the add-on for the target. The feed request never blocks the work:
+carry on with the route you chose while the request stays open.
 `;
