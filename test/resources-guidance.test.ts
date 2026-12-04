@@ -249,3 +249,14 @@ test("ros2 routing checks the add-on through list-targets, keeping the URL as fa
   assert.match(text, /`repos`/);
   assert.match(text, /fallback/i);
 });
+
+test("ros2 routing installs the ROS packages through an extension, not just the feed", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  assert.doesNotMatch(text, /and nothing else/);
+  assert.match(text, /extensions:\n\s+ros2:\n\s+packages:/);
+  assert.match(text, /demo-nodes-cpp/);
+  assert.match(text, /rmw-fastrtps-cpp/);
+  assert.match(text, /runtimes\.<runtime>\.extensions/);
+  assert.match(text, /release: 2026/);
+  assert.match(text, /channel: edge/);
+});
