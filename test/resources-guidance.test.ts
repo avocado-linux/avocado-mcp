@@ -260,3 +260,12 @@ test("ros2 routing installs the ROS packages through an extension, not just the 
   assert.match(text, /release: 2026/);
   assert.match(text, /channel: edge/);
 });
+
+test("ros2 routing says who receives the feed request", async () => {
+  const text = await readResource("avocado://skills/ros2-on-avocado");
+  assert.doesNotMatch(text, /named after the SDK route/);
+  assert.match(
+    text,
+    /ask the Avocado team to\s+publish the add-on for the target/i,
+  );
+});
