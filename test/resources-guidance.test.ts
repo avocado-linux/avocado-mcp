@@ -198,7 +198,10 @@ test("ros2 routing names the template route before the feed request", async () =
   assert.match(text, /never[^.]*block/i);
   const sdkRun = text.indexOf("avocado sdk run");
   const sdkPackage = text.indexOf("avocado sdk package");
-  assert.ok(sdkRun >= 0 && sdkRun < request, "names avocado sdk run before the feed request");
+  assert.ok(
+    sdkRun >= 0 && sdkRun < request,
+    "names avocado sdk run before the feed request",
+  );
   assert.ok(
     sdkPackage >= 0 && sdkPackage < request,
     "names avocado sdk package before the feed request",
@@ -228,7 +231,10 @@ test("feeds resource explains add-on feeds, the refusal and the ROS 2 resource",
 test("hardware catalog address template carries a release and a channel, example 2026/edge", async () => {
   const text = await readResource("avocado://skills/hardware-catalog");
   assert.match(text, /\{repo_url\}\/\{release\}\/\{channel\}\/targets\.json/);
-  assert.match(text, /https:\/\/repo\.avocadolinux\.org\/2026\/edge\/targets\.json/);
+  assert.match(
+    text,
+    /https:\/\/repo\.avocadolinux\.org\/2026\/edge\/targets\.json/,
+  );
   assert.doesNotMatch(text, /2024\/edge/);
   assert.doesNotMatch(text, /latest\/apollo\/edge/);
 });
