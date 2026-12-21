@@ -320,11 +320,27 @@ test("cli execution names every command that runs the feed preflight and what a 
   // project configures, and builds the extension repository URL from the
   // releasever, so neither failure clears the project configuration.
   assert.doesNotMatch(section, /not the project configuration/);
+  assert.doesNotMatch(section, /as dnf does/);
   assert.match(section, /`cannot connect to`[^\n]*certificate[^\n]*`ca`/);
+  // A named feed's probe reads only its own `ca` (feeds.rs:1314); the add-ons
+  // and the extension repository read `get_repo_ca`, env first (config.rs:5430).
+  assert.match(
+    section,
+    /`AVOCADO_REPO_CA`[^\n]*only that feed's own `ca`[^\n]*fail here although dnf would accept it/,
+  );
   assert.match(section, /`not found at`[^\n]*releasever/);
   assert.match(
     section,
     /<repo url>\/<releasever>\/target\/<target>-ext\/repodata\/repomd\.xml/,
+  );
+  // `get_repo_url` and `get_releasever` in config.rs: env before avocado.yaml.
+  assert.match(
+    section,
+    /`AVOCADO_REPO_URL`, then the legacy `AVOCADO_SDK_REPO_URL`, then `distro\.repo\.url`/,
+  );
+  assert.match(
+    section,
+    /`AVOCADO_RELEASEVER`, then the legacy `AVOCADO_SDK_REPO_RELEASE`, then the lock file pin/,
   );
 });
 
