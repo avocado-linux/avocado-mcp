@@ -315,7 +315,17 @@ test("cli execution names every command that runs the feed preflight and what a 
   }
   assert.match(section, /CLI 1\.3\.0/);
   assert.match(section, /feed '<name>': cannot connect to <url>/);
-  assert.match(section, /not the project configuration/);
+  // `Probe::run` and the extension repository probe in `preflight_feeds`,
+  // src/utils/feeds.rs at avocado-cli 1.3.0: the probe trusts the `ca` the
+  // project configures, and builds the extension repository URL from the
+  // releasever, so neither failure clears the project configuration.
+  assert.doesNotMatch(section, /not the project configuration/);
+  assert.match(section, /`cannot connect to`[^\n]*certificate[^\n]*`ca`/);
+  assert.match(section, /`not found at`[^\n]*releasever/);
+  assert.match(
+    section,
+    /<repo url>\/<releasever>\/target\/<target>-ext\/repodata\/repomd\.xml/,
+  );
 });
 
 test("cli execution states the AVOCADO_RELEASEVER pin override and its notice", async () => {
