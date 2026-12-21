@@ -8,6 +8,10 @@ import { parse } from "yaml";
 
 import { registerSkillResources } from "../src/tools/resources.js";
 import { registerPrompts } from "../src/tools/prompts.js";
+import {
+  CLI_VERSION,
+  OPTIONS as CLI_OPTIONS,
+} from "./fixtures/avocado-cli-1.3.0-options.js";
 
 // Reads a skill resource's text through an in-memory server, the way a model
 // client does. Later guidance tests append to this file and reuse the helper.
@@ -279,4 +283,75 @@ test("ros2 routing and the feeds resource explain the pinned-snapshot refusal", 
   assert.match(feeds, /pinned snapshot/);
   assert.match(feeds, /no add-on feed/);
   assert.match(feeds, /`avocado update`,\s+then\s+`avocado install`/);
+});
+
+// The section of avocado-cli-execution that documents the feed preflight, the
+// pin override and the feed options, cut at the next level-2 heading.
+async function feedSection(): Promise<string> {
+  const text = await readResource("avocado://skills/avocado-cli-execution");
+  const start = text.indexOf(
+    "## Feed preflight, pin override and feed options",
+  );
+  assert.ok(start >= 0, "the feed section is present");
+  const rest = text.slice(start + 3);
+  const end = rest.search(/\n## /);
+  return end >= 0 ? rest.slice(0, end) : rest;
+}
+
+test("cli execution names every command that runs the feed preflight and what a failure means", async () => {
+  const section = await feedSection();
+  // `git grep -l preflight_feeds_once 1.3.0 -- src/commands` in avocado-cli.
+  for (const command of [
+    "avocado install",
+    "avocado sdk install",
+    "avocado ext install",
+    "avocado ext fetch",
+    "avocado fetch",
+    "avocado rootfs install",
+    "avocado runtime install",
+    "avocado initramfs install",
+  ]) {
+    assert.ok(section.includes(`\`${command}\``), `names ${command}`);
+  }
+  assert.match(section, /CLI 1\.3\.0/);
+  assert.match(section, /feed '<name>': cannot connect to <url>/);
+  assert.match(section, /not the project configuration/);
+});
+
+test("cli execution states the AVOCADO_RELEASEVER pin override and its notice", async () => {
+  const section = await feedSection();
+  assert.match(
+    section,
+    /`AVOCADO_RELEASEVER` overrides the locked snapshot pin/,
+  );
+  assert.ok(
+    section.includes(
+      "pin ignored: AVOCADO_RELEASEVER is set to <value>; the locked pin <pin> is not used",
+    ),
+    "quotes the CLI notice verbatim",
+  );
+  assert.match(section, /CLI 1\.2\.0 and later/);
+  assert.match(section, /once per run/);
+  assert.match(section, /[Uu]nset `AVOCADO_RELEASEVER`[^.]*restore/);
+});
+
+test("cli execution lists feed options from the cited CLI help only", async () => {
+  const section = await feedSection();
+  assert.match(
+    section,
+    new RegExp(`CLI ${CLI_VERSION.replaceAll(".", "\\.")}`),
+  );
+  assert.match(section, /`avocado install --help`/);
+  assert.match(section, /`avocado sdk install --help`/);
+  assert.ok(section.includes("`--offline`"), "names --offline");
+  const named = [...section.matchAll(/(?<![\w-])--[a-z][a-z0-9-]*/g)].map(
+    (m) => m[0],
+  );
+  assert.ok(named.length > 0, "the section names at least one option");
+  for (const option of named) {
+    assert.ok(
+      CLI_OPTIONS.includes(option),
+      `${option} is not printed by the CLI ${CLI_VERSION} help`,
+    );
+  }
 });

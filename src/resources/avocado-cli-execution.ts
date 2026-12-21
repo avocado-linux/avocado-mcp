@@ -160,4 +160,33 @@ For machine-readable output, \`install\`, \`build\`, \`provision\` and \`deploy\
 - **Don't paper over failures.** Stop at the first failed step. Don't deploy after a broken build; don't claim deploy success after a broken deploy.
 - **\`explain-build-error\` takes log text.** Both channels produce text — pass the captured \`outputTail\` (host-tool) or the file contents (bash) to it the same way.
 - **Whichever channel is selected for the session, stick with it.** Don't mix host-tool and bash for \`avocado\` calls within a single workflow — that defeats the whole point of routing to the user's CLI.
+
+---
+
+## Feed preflight, pin override and feed options
+
+Each statement below names the avocado-cli version whose source or \`--help\` output it was read from. Check which CLI version the session runs first (\`environment-check\` reports it): on an older CLI a statement may not hold.
+
+### Feed preflight (CLI 1.3.0)
+
+- In CLI 1.3.0, these commands run a feed preflight before their first download of package metadata or packages: \`avocado install\`, \`avocado sdk install\`, \`avocado ext install\`, \`avocado ext fetch\`, \`avocado fetch\`, \`avocado rootfs install\`, \`avocado runtime install\` and \`avocado initramfs install\`. The preflight requests \`repodata/repomd.xml\` from each \`http(s)\` feed the command uses, and from the extension repository when the command fetches extensions.
+- In CLI 1.3.0, a preflight failure stops the command and names the feed repository it could not reach: \`feed '<name>': cannot connect to <url> (<error>)\`, or \`feed '<name>': not found at <url> (the feed serves no repository metadata there)\`. For the extension repository the subject reads \`feed '<name>' extension repository\`. A \`path:\` feed fails with \`feed '<name>': <dir> has no repodata/repomd.xml\` and the advice to run createrepo_c on that directory.
+- In CLI 1.3.0, a preflight failure means the named feed or the network path to it is at fault, not the project configuration. Check that the URL in the message answers from this host (feed outage, VPN or proxy, a local feed server that is not running) before editing \`avocado.yaml\`. Change the feed entry only when the URL in the message is itself wrong.
+- In CLI 1.3.0, any other HTTP error status from a feed prints a warning (\`answered <status>; continuing\`) and the command goes on; dnf reports the feed later if it is unusable.
+- In CLI 1.3.0, the preflight is skipped with \`--offline\` (or \`AVOCADO_OFFLINE=1\`) and with \`--runs-on\`, where dnf runs on the remote runner.
+
+### Snapshot pin override (CLI 1.2.0 and later)
+
+- In CLI 1.2.0 and later, a set \`AVOCADO_RELEASEVER\` overrides the locked snapshot pin: the pin in the lock file is not applied and packages come from the release the variable names.
+- When that happens, CLI 1.2.0 and later print this notice on stderr once per run: \`pin ignored: AVOCADO_RELEASEVER is set to <value>; the locked pin <pin> is not used\`. Seeing it explains why an install resolves different package versions than the lock file pins.
+- In CLI 1.3.0, unset \`AVOCADO_RELEASEVER\` in the shell that runs avocado to restore the pin: the next command fetches against the locked snapshot again.
+
+### Feed options of \`avocado install\` and \`avocado sdk install\` (CLI 1.3.0)
+
+In CLI 1.3.0, neither \`avocado install --help\` nor \`avocado sdk install --help\` lists an option that names or selects a feed. Feeds and the pin come from \`avocado.yaml\` and the lock file; \`avocado://skills/feeds-and-lockfile\` covers changing them. Two options in both helps change how feeds are contacted:
+
+| Option | Effect in CLI 1.3.0 |
+|---|---|
+| \`--offline\` | Help: "Make no snapshot or feed preflight request; use the locked pin (equivalent to \`AVOCADO_OFFLINE=1\`)". |
+| \`--runs-on <USER@HOST>\` | Runs the command on a remote host. The source skips the feed preflight, because dnf runs on the remote runner, which may reach feeds this host cannot. |
 `;
