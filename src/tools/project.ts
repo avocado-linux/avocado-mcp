@@ -20,6 +20,7 @@ import {
   targetAliases,
 } from "../lib/hardware-data.js";
 import { qemuArchAdvisory } from "./discovery.js";
+import { LOCAL_PACKAGE_POINTER } from "./packages.js";
 import {
   feedArgsShape,
   feedContextFrom,
@@ -641,7 +642,7 @@ export function registerProjectTools(
                         .map((r) => `\`${r.name}\``)
                         .join(", ")}?`
                     : "Use search-packages to find the right package name."
-                }`,
+                }\n\n${LOCAL_PACKAGE_POINTER}`,
               },
             ],
           };
