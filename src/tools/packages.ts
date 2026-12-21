@@ -20,6 +20,13 @@ import {
 } from "./feed-args.js";
 import { resolveTarget } from "../lib/target-resolver.js";
 import { sameTarget, supportedTargets } from "../lib/hardware-support.js";
+import { URI as FEEDS_AND_LOCKFILE_URI } from "../resources/feeds-and-lockfile.js";
+
+/**
+ * Appended to a result that reports a package as not in the remote feed, so a
+ * missing package reads as "build it locally", never as a dead end.
+ */
+export const LOCAL_PACKAGE_POINTER = `A package the remote feed lacks can still be built and used from a local feed: see the section "Using a locally built package" in \`${FEEDS_AND_LOCKFILE_URI}\`.`;
 
 /**
  * Validate target names against the manifest of the feed the caller will
@@ -979,6 +986,7 @@ function renderCoverage(
     out += `| ${cell(r.name)} | ${r.ecosystem ? cell(r.ecosystem) : "—"} | ${status} | ${pkg} | ${ver} | ${conf} | ${alts} |\n`;
   }
   out += `\n_Coverage counts exact package names only. Near matches and candidates are leads for a maintainer to check; they are not coverage. Missing rows need upstream research (see the \`/package-coverage\` flow)._`;
+  if (summary.missing > 0) out += `\n\n${LOCAL_PACKAGE_POINTER}`;
   return out;
 }
 
