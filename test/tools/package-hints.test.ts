@@ -74,12 +74,12 @@ async function offline<T>(
   }
 }
 
-async function coverage(names: string[]) {
+async function coverage(names: string[], listForm = false) {
   const client = await connect(new CoverageRepo());
   const res = await client.callTool({
     name: "check-package-coverage",
     arguments: {
-      target: "qemuarm64",
+      ...(listForm ? { targets: ["qemuarm64"] } : { target: "qemuarm64" }),
       release: "2026",
       channel: "edge",
       dependencies: names.map((name) => ({ name, queries: [name] })),
@@ -91,6 +91,7 @@ async function coverage(names: string[]) {
     sc: res.structuredContent as {
       summary: unknown;
       results: unknown[];
+      localPackagePointer?: string;
     },
   };
 }
@@ -151,6 +152,28 @@ test("coverage of an absent package points at the locally built route and keeps 
     assert.deepEqual(unexpected, []);
   });
 });
+
+// A client may show the model only structuredContent, so the pointer in the
+// text alone is never read.
+for (const listForm of [false, true]) {
+  const form = listForm ? "targets list" : "single target";
+
+  test(`coverage of an absent package carries the pointer in structuredContent (${form})`, async () => {
+    await offline(async (unexpected) => {
+      const { sc } = await coverage(["curl", "curlx"], listForm);
+      assert.match(sc.localPackagePointer ?? "", POINTER);
+      assert.deepEqual(unexpected, []);
+    });
+  });
+
+  test(`coverage of a present package has no pointer in structuredContent (${form})`, async () => {
+    await offline(async (unexpected) => {
+      const { sc } = await coverage(["curl"], listForm);
+      assert.ok(!("localPackagePointer" in sc));
+      assert.deepEqual(unexpected, []);
+    });
+  });
+}
 
 test("coverage of a present package carries no pointer and is unchanged", async () => {
   await offline(async (unexpected) => {

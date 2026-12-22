@@ -575,6 +575,12 @@ export function registerPackageTools(
           .describe(
             "List form only: one section per requested target, in the order given, each with the fields of the single-target result.",
           ),
+        localPackagePointer: z
+          .string()
+          .optional()
+          .describe(
+            "Present only when a dependency is missing from the feed: where to read how to use a locally built package.",
+          ),
       },
       annotations: {
         title: "Batch-check dependencies against the Avocado feed",
@@ -866,6 +872,7 @@ export function registerPackageTools(
             channel: chan,
             feed: feed.structured([one.section.target]),
             ...one.section,
+            ...pointerField([one.section]),
           },
           ...(one.failed ? { isError: true } : {}),
         };
@@ -908,11 +915,20 @@ export function registerPackageTools(
           channel: chan,
           feed: feed.structured(order),
           targets: evaluated.map((e) => e.section),
+          ...pointerField(evaluated.map((e) => e.section)),
         },
         ...(evaluated.every((e) => e.failed) ? { isError: true } : {}),
       };
     },
   );
+}
+
+// The structured counterpart of the pointer in the text: a client may show the
+// model only structuredContent.
+function pointerField(sections: { summary: { missing: number } }[]) {
+  return sections.some((s) => s.summary.missing > 0)
+    ? { localPackagePointer: LOCAL_PACKAGE_POINTER }
+    : {};
 }
 
 interface CoverageRow {
